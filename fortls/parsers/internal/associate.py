@@ -28,6 +28,7 @@ class Associate(Block):
         self.links: list[AssociateMap] = []  # holds the info to associate variables
 
     def get_type(self, no_link=False):
+        """TODO: Implement this function"""
         return ASSOC_TYPE_ID
 
     def get_desc(self):
