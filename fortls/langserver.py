@@ -316,9 +316,9 @@ class LangServer:
             scope_tree = scope.FQSN.split("::")
             if len(scope_tree) > 2:
                 if scope_tree[1].startswith("#gen_int"):
-                    scope_type = 11
-                else:
                     continue
+                else:
+                    scope_type = 11
             else:
                 scope_type = map_types(scope.get_type())
 
