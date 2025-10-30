@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from .function import Function
 
 
-class Subroutine(Scope):
+class Subroutine():
     def __init__(
         self,
         file_ast: FortranAST,
