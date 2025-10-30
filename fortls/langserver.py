@@ -1785,43 +1785,6 @@ class LangServer:
         try:
             # For security reasons register as Request before opening
             request = urllib.request.Request("https://pypi.org/pypi/fortls/json")
-            with urllib.request.urlopen(request) as resp:
-                info = json.loads(resp.read().decode("utf-8"))
-                remote_v = version.parse(info["info"]["version"])
-                # Do not update from remote if it is a prerelease
-                if remote_v.is_prerelease:
-                    return False
-                # This is the only reliable way to compare version semantics
-                if remote_v > self._version or test:
-                    self.post_message(
-                        "A newer version of fortls is available for download",
-                        Severity.info,
-                    )
-                    # Anaconda environments should handle their updates through conda
-                    if os.path.exists(os.path.join(sys.prefix, "conda-meta")):
-                        return False
-                    self.post_message(
-                        f"Downloading from PyPi fortls {info['info']['version']}",
-                        Severity.info,
-                    )
-                    # Run pip
-                    result = subprocess.run(
-                        [
-                            sys.executable,
-                            "-m",
-                            "pip",
-                            "install",
-                            "fortls",
-                            "--upgrade",
-                            "--user",
-                        ],
-                        capture_output=True,
-                    )
-                    if result.stdout:
-                        log.info(result.stdout.decode("utf-8"))
-                    if result.stderr:
-                        log.error(result.stderr.decode("utf-8"))
-                    return True
         # No internet connection exceptions
         except (URLError, KeyError):
             self.post_message("Failed to update the fortls", Severity.warn)
