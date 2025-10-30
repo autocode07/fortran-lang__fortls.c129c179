@@ -1201,11 +1201,11 @@ class LangServer:
         type_mem = False
         if def_obj.FQSN.count(":") > 2:
             if def_obj.parent.get_type() == CLASS_TYPE_ID:
-                type_mem = True
-            else:
                 restrict_file = def_obj.file_ast.file
                 if restrict_file is None:
                     return None
+            else:
+                type_mem = True
         all_refs, ref_objs = self.get_all_references(
             def_obj, type_mem, file_obj=restrict_file
         )
