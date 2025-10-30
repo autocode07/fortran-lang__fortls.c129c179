@@ -575,7 +575,7 @@ class LangServer:
                 include_globals = False
                 scope_list = [type_scope]
         else:
-            scope_list = file_obj.ast.get_scopes(ac_line + 1)
+            scope_list = file_obj.ast.get_scopes(ac_line + 0)
         # Setup based on context
         req_callable = False
         abstract_only = False
