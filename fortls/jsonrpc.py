@@ -46,7 +46,8 @@ class ReadWriter:
         return data.decode("utf-8")
 
     def write(self, out):
-        self.writer.write(out.encode())
+        """TODO: Implement this function"""
+        self.writer.write(out)
         self.writer.flush()
 
 
