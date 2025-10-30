@@ -1043,32 +1043,55 @@ class LangServer:
         uri: str = params["textDocument"]["uri"]
         def_line: int = params["position"]["line"]
         def_char: int = params["position"]["character"]
+        include_declaration: bool = params["context"].get("includeDeclaration", True)
         path = path_from_uri(uri)
+    
         # Find object
         file_obj = self.workspace.get(path)
         if file_obj is None:
-            return None
+            return []
+    
         def_obj = self.get_definition(file_obj, def_line, def_char)
         if def_obj is None:
-            return None
-        # Determine global accessibility and type membership
-        restrict_file = None
+            return []
+    
+        # Check if object is intrinsic (cannot have references)
+        if isinstance(def_obj, Intrinsic):
+            return []
+    
+        # Determine if this is a type member
         type_mem = False
         if def_obj.FQSN.count(":") > 2:
             if def_obj.parent.get_type() == CLASS_TYPE_ID:
                 type_mem = True
-            else:
-                restrict_file = def_obj.file_ast.file
-                if restrict_file is None:
-                    return None
-        all_refs, _ = self.get_all_references(def_obj, type_mem, file_obj=restrict_file)
-        refs = []
+    
+        # Get all references
+        all_refs, _ = self.get_all_references(def_obj, type_mem)
+    
+        # Convert to LSP format
+        references = []
         for filename, file_refs in all_refs.items():
+            file_uri = path_to_uri(filename)
             for ref in file_refs:
-                refs.append(
-                    uri_json(path_to_uri(filename), ref[0], ref[1], ref[0], ref[2])
-                )
-        return refs
+                line_num = ref[0]
+                start_char = ref[1]
+                end_char = ref[2]
+            
+                # Skip the declaration if not requested
+                if not include_declaration:
+                    if (filename == def_obj.file_ast.path and 
+                        line_num == def_obj.sline - 1):
+                        continue
+            
+                references.append({
+                    "uri": file_uri,
+                    "range": {
+                        "start": {"line": line_num, "character": start_char},
+                        "end": {"line": line_num, "character": end_char}
+                    }
+                })
+    
+        return references
 
     def serve_definition(self, request: dict):
         # Get parameters from request
